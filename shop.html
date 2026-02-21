@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="./images/hero-main.png" />
+    <link rel="stylesheet" href="./css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commander Pâtisseries Marocaines & Couscous | Boutique L'Héritage de Halima - Nantes</title>
+    <meta name="description"
+        content="Commandez en ligne nos délices marocains faits maison à Nantes/Rezé. Couscous Royal, Tajines, Cornes de Gazelle, Msemen. Traiteur authenticité garantie par Halima.">
+    <meta name="keywords"
+        content="pâtisserie marocaine nantes, traiteur marocain rezé, commander couscous nantes, msemen, cornes de gazelle, cuisine marocaine authentique">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css"> <!-- Fallback if module loader fails or direct open -->
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="./index.html" class="logo"><span style="color: var(--color-secondary);">✦</span> L'Héritage de
+                Halima</a>
+            <ul class="nav-links">
+                <li><a href="./index.html" class="nav-link">Accueil</a></li>
+                <li><a href="./shop.html" class="nav-link active">Nos Délices</a></li>
+                <li><a href="./workshops.html" class="nav-link">Ateliers</a></li>
+                <li><a href="./about.html" class="nav-link">Notre Histoire</a></li>
+                <li><a href="./contact.html" class="nav-link">Contact</a></li>
+                <li class="cart-icon">🛒 <span class="cart-count">0</span></li>
+            </ul>
+            <button class="mobile-menu-btn"
+                style="display: none; background: none; border: none; font-size: 1.5rem;">☰</button>
+        </div>
+    </nav>
+
+    <header class="section-padding text-center" style="background-color: var(--color-bg); padding-bottom: 2rem;">
+        <div class="container">
+            <span class="text-gold" style="font-family: var(--font-heading);">COMMANDER EN LIGNE</span>
+            <h1 class="text-primary" style="font-size: 3rem;">Nos Saveurs à Emporter</h1>
+            <p style="max-width: 600px; margin: 0 auto; color: #666;">
+                Livraison sur Nantes & Rezé (5 €) ou retrait gratuit. <br>Commandez 24h à l'avance pour une fraîcheur
+                garantie.
+            </p>
+            <div id="promo-banner"
+                style="display: none; background: var(--color-secondary); color: white; padding: 1rem; margin-top: 1rem; border-radius: 8px;">
+                <h3 id="promo-text" style="margin: 0; font-family: var(--font-heading);"></h3>
+            </div>
+        </div>
+    </header>
+
+    <section class="section-padding">
+        <div class="container">
+
+            <!-- Categorie: Boulangerie -->
+            <h2
+                style="border-bottom: 2px solid var(--color-secondary); display: inline-block; padding-bottom: 0.5rem; margin-top: 2rem;">
+                Boulangerie Traditionnelle</h2>
+            <div id="grid-boulangerie" class="products-grid">
+                <!-- Loaded via JS -->
+                <p>Chargement des produits...</p>
+            </div>
+
+            <!-- Categorie: Plats -->
+            <h2
+                style="border-bottom: 2px solid var(--color-secondary); display: inline-block; padding-bottom: 0.5rem; margin-top: 4rem;">
+                Plats du Jour (Vendredi & Samedi)</h2>
+            <div id="grid-plats" class="products-grid">
+                <!-- Loaded via JS -->
+            </div>
+
+            <!-- Categorie: Pâtisserie -->
+            <h2
+                style="border-bottom: 2px solid var(--color-secondary); display: inline-block; padding-bottom: 0.5rem; margin-top: 4rem;">
+                Pâtisseries Fines (Au Kilo ou à la pièce)</h2>
+            <div id="grid-patisserie" class="products-grid">
+                <!-- Loaded via JS -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Panier Flottant / Checkout placeholder -->
+    <section class="section-padding" style="background-color: var(--color-bg); margin-top: 4rem;">
+        <div class="container text-center">
+            <div
+                style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); max-width: 600px; margin: 0 auto;">
+                <h3>Votre Panier</h3>
+                <p style="margin-bottom: 2rem;">Total estimé: <span class="cart-count">0</span> articles</p>
+                <a href="/contact.html" class="btn btn-primary">Valider la commande (Paiement)</a>
+                <p style="font-size: 0.8rem; margin-top: 1rem; color: #888;">*Le paiement se fera à la livraison ou au
+                    retrait.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer style="margin-top: 0;">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="./index.html" class="logo" style="margin-bottom: 1rem; color: white;">L'Héritage de
+                        Halima</a>
+                    <p>La cuisine marocaine authentique à Nantes (Rezé).</p>
+                </div>
+                <div class="footer-col" class="footer-links">
+                    <h3>Navigation</h3>
+                    <ul>
+                        <li><a href="./index.html">Accueil</a></li>
+                        <li><a href="./shop.html">Boutique</a></li>
+                        <li><a href="./workshops.html">Ateliers</a></li>
+                        <li><a href="./contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col" class="footer-links">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>📍 Rezé, Nantes (44)</li>
+                        <li>📧 contact@heritage-halima.fr</li>
+                        <li>📞 06 00 00 00 00</li>
+                        <li style="margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                            <a href="/admin.html"
+                                style="font-size: 0.9rem; color: var(--color-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-lock-open" style="font-size: 0.8rem;"></i> Accès Dashboard
+                                Administrateur
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2026 L'Héritage de Halima.
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>

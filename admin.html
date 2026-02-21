@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Halima - Gestion</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/png" href="./images/hero-main.png" />
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            font-family: 'Lato', sans-serif;
+            background: #f1f5f9;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #1a202c;
+            color: white;
+            padding: 2rem 1rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 1001;
+            /* Ensure above main content */
+            pointer-events: auto;
+        }
+
+        .sidebar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 3rem;
+            color: var(--color-secondary);
+        }
+
+        .nav-item {
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #2d3748;
+            color: var(--color-secondary);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+        }
+
+        .product-img-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--color-success);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-section"
+        style="height: 100vh; display: flex; justify-content: center; align-items: center; background: #fff;">
+        <div style="width: 100%; max-width: 400px; padding: 2rem; text-align: center;">
+            <h2 style="color: var(--color-primary); font-family: 'Playfair Display'; margin-bottom: 1rem;">Espace Halima
+            </h2>
+            <form id="login-form">
+                <!-- Hidden username for accessibility/password managers -->
+                <input type="text" name="username" value="admin" style="display:none;" autocomplete="username">
+                <div class="form-group">
+                    <input type="password" id="password" class="form-control" name="password" placeholder="Mot de passe"
+                        autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Accéder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-section" class="admin-layout" style="display: none;">
+        <div class="sidebar">
+            <div class="sidebar-brand">✦ Halima Admin</div>
+            <div class="nav-item active" data-tab="orders">
+                <i class="fas fa-shopping-bag"></i> Commandes
+            </div>
+            <div class="nav-item" data-tab="products">
+                <i class="fas fa-box-open"></i> Produits
+            </div>
+            <div class="nav-item" data-tab="promos">
+                <i class="fas fa-tag"></i> Promotions
+            </div>
+            <div id="logout-btn" class="nav-item" style="margin-top: auto; color: #ef4444;">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </div>
+        </div>
+
+        <div class="main-content">
+
+            <!-- Orders Tab -->
+            <div id="tab-orders">
+                <h2 style="margin-bottom: 1.5rem;">Dernières Commandes</h2>
+                <div class="card">
+                    <table class="data-table" style="width: 100%;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                                <th style="padding: 1rem;">Date</th>
+                                <th>Client</th>
+                                <th>Type</th>
+                                <th>Détails</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="tab-products" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Catalogue Produits</h2>
+                    <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Nouveau
+                        Produit</button>
+                </div>
+                <div class="card">
+                    <table class="data-table" style="width: 100%;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                                <th style="padding: 1rem;">Image</th>
+                                <th>Nom</th>
+                                <th>Catégorie</th>
+                                <th>Prix</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Promos Tab -->
+            <div id="tab-promos" style="display: none;">
+                <h2 style="margin-bottom: 1.5rem;">Gestion des Promotions</h2>
+                <div class="card" style="max-width: 600px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h3 style="margin: 0;">Activer la bannière promo</h3>
+                        <label class="switch">
+                            <input type="checkbox" id="promo-active">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Message de la promotion</label>
+                        <input type="text" id="promo-text" class="form-control"
+                            placeholder="Ex: -20% sur les couscous ce weekend !">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Type de cible</label>
+                        <select id="promo-target-type" class="form-control" onchange="updatePromoTargetList()">
+                            <option value="all">Tous les produits</option>
+                            <option value="category">Par Catégorie</option>
+                            <option value="product">Un Produit spécifique</option>
+                        </select>
+                    </div>
+
+                    <div id="promo-target-id-container" class="form-group" style="display: none;">
+                        <label class="form-label">Sélectionner la cible</label>
+                        <select id="promo-target-id" class="form-control"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Appliquer une remise (%)</label>
+                        <input type="number" id="promo-discount" class="form-control" placeholder="0">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="savePromotion()">Enregistrer les modifications</button>
+                    <p id="promo-feedback" style="margin-top: 1rem; color: var(--color-success); display: none;">
+                        Sauvegardé avec succès !</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title" style="margin-bottom: 1.5rem;">Ajouter un produit</h3>
+            <form id="product-form">
+                <input type="hidden" id="prod-id">
+                <div class="form-group">
+                    <label class="form-label">Nom du produit</label>
+                    <input type="text" id="prod-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catégorie</label>
+                    <select id="prod-category" class="form-control">
+                        <option value="boulangerie">Boulangerie</option>
+                        <option value="plats">Plats</option>
+                        <option value="patisserie">Pâtisserie</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Prix (€)</label>
+                    <input type="number" id="prod-price" class="form-control" step="0.5" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="prod-desc" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image du produit</label>
+                    <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                        <img id="modal-img-preview" src="https://placehold.co/80" class="product-img-preview"
+                            style="width: 80px; height: 80px;">
+                        <div style="flex: 1;">
+                            <input type="file" id="prod-file-input" class="form-control" accept="image/*"
+                                onchange="handleImageUpload(event)">
+                            <small style="color: #666;">Ou entrez l'URL :</small>
+                            <input type="text" id="prod-image" class="form-control" placeholder="https://...">
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Logic Script -->
+    <script type="module">
+        import { getStoredProducts, saveProducts, getStoredPromo, savePromo } from './js/data.js';
+
+        // State & Layout
+        const loginSection = document.getElementById('login-section');
+        const dashboard = document.getElementById('dashboard-section');
+        let allProducts = [];
+
+        // --- Core Initialization ---
+
+        function initDashboard() {
+            console.log('--- ADMIN DASHBOARD INIT START ---');
+            try {
+                loadOrders();
+                loadProductsAdmin();
+                loadPromoData();
+                setupEventListeners();
+                console.log('--- ADMIN DASHBOARD INIT SUCCESS ---');
+            } catch (error) {
+                console.error('CRITICAL ERROR DURING DASHBOARD INIT:', error);
+                alert('Erreur lors de l’initialisation du tableau de bord. Veuillez vérifier la console (F12).');
+            }
+        }
+
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const tabName = e.currentTarget.getAttribute('data-tab');
+                    switchTab(e.currentTarget, tabName);
+                });
+            });
+
+            // Logout
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
+
+            console.log('Event listeners attached.');
+        }
+
+        // --- Auth Logic ---
+
+        function logout() {
+            sessionStorage.removeItem('isAdmin');
+            location.reload();
+        }
+
+        // --- Dashboard Logic ---
+
+        function switchTab(clickedItem, tabName) {
+            console.log('Switching to tab:', tabName);
+            // Hide all tabs
+            document.querySelectorAll('.main-content > div').forEach(div => div.style.display = 'none');
+            // Show target tab
+            const targetTab = document.getElementById(`tab-${tabName}`);
+            if (targetTab) {
+                targetTab.style.display = 'block';
+            } else {
+                console.error(`Tab not found: tab-${tabName}`);
+            }
+
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (clickedItem) {
+                clickedItem.classList.add('active');
+            }
+        }
+
+        // --- Entry Point ---
+
+        // Simple Session Check
+        if (sessionStorage.getItem('isAdmin') === 'true') {
+            loginSection.style.display = 'none';
+            dashboard.style.display = 'flex';
+            initDashboard();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('password').value === 'halima2026') {
+                sessionStorage.setItem('isAdmin', 'true');
+                loginSection.style.display = 'none';
+                dashboard.style.display = 'flex';
+                initDashboard();
+            } else {
+                alert('Mot de passe incorrect');
+            }
+        });
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const base64 = event.target.result;
+                document.getElementById('modal-img-preview').src = base64;
+                document.getElementById('prod-image').value = base64;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Orders ---
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('admin_orders') || '[]');
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 2rem;">Aucune commande pour le moment.</td></tr>';
+                return;
+            }
+
+            orders.reverse().forEach(order => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 1rem;">${new Date(order.timestamp).toLocaleDateString()}</td>
+                    <td><strong>${order.name}</strong><br><small>${order.phone || ''}</small></td>
+                    <td>${order.type}</td>
+                    <td>${order.summary}</td>
+                    <td><a href="https://wa.me/${(order.phone || '').replace(/[^0-9]/g, '')}" target="_blank" class="btn btn-secondary btn-sm">WhatsApp</a></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- Products ---
+        function loadProductsAdmin() {
+            allProducts = getStoredProducts();
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = '';
+
+            allProducts.forEach(prod => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 0.8rem;"><img src="${prod.image}" class="product-img-preview"></td>
+                    <td><strong>${prod.name}</strong></td>
+                    <td>${prod.category}</td>
+                    <td>${prod.price} €</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="editProduct('${prod.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${prod.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                allProducts = allProducts.filter(p => p.id !== id);
+                saveProducts(allProducts);
+                loadProductsAdmin();
+            }
+        }
+
+        function openProductModal() {
+            document.getElementById('product-form').reset();
+            document.getElementById('prod-id').value = '';
+            document.getElementById('modal-title').textContent = 'Ajouter un produit';
+            document.getElementById('product-modal').style.display = 'flex';
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').style.display = 'none';
+        }
+
+        function editProduct(id) {
+            const prod = allProducts.find(p => p.id === id);
+            if (!prod) return;
+
+            document.getElementById('prod-id').value = prod.id;
+            document.getElementById('prod-name').value = prod.name;
+            document.getElementById('prod-category').value = prod.category;
+            document.getElementById('prod-price').value = prod.price;
+            document.getElementById('prod-desc').value = prod.description;
+            document.getElementById('prod-image').value = prod.image;
+            document.getElementById('modal-img-preview').src = prod.image;
+
+            document.getElementById('modal-title').textContent = 'Modifier produit';
+            document.getElementById('product-modal').style.display = 'flex';
+        }
+
+        document.getElementById('product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value;
+            const newProd = {
+                id: id || 'prod-' + Date.now(),
+                name: document.getElementById('prod-name').value,
+                category: document.getElementById('prod-category').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                description: document.getElementById('prod-desc').value,
+                image: document.getElementById('prod-image').value || 'https://placehold.co/800x600/F9F5F0/C55D28?text=Produit'
+            };
+
+            if (id) {
+                const idx = allProducts.findIndex(p => p.id === id);
+                allProducts[idx] = newProd;
+            } else {
+                allProducts.push(newProd);
+            }
+
+            saveProducts(allProducts);
+            loadProductsAdmin();
+            closeProductModal();
+        });
+
+        // --- Promotions ---
+        function loadPromoData() {
+            const promo = getStoredPromo();
+            document.getElementById('promo-active').checked = promo.active;
+            document.getElementById('promo-text').value = promo.text;
+            document.getElementById('promo-discount').value = promo.discount;
+            document.getElementById('promo-target-type').value = promo.targetType || 'all';
+
+            updatePromoTargetList(promo.targetId);
+        }
+
+        function updatePromoTargetList(selectedId = '') {
+            const type = document.getElementById('promo-target-type').value;
+            const container = document.getElementById('promo-target-id-container');
+            const select = document.getElementById('promo-target-id');
+
+            if (type === 'all') {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            select.innerHTML = '';
+
+            if (type === 'category') {
+                const cats = ['boulangerie', 'plats', 'patisserie'];
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+                    if (c === selectedId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            } else if (type === 'product') {
+                const prods = getStoredProducts();
+                prods.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    if (p.id === selectedId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        function savePromotion() {
+            const promo = {
+                active: document.getElementById('promo-active').checked,
+                text: document.getElementById('promo-text').value,
+                discount: parseInt(document.getElementById('promo-discount').value) || 0,
+                targetType: document.getElementById('promo-target-type').value,
+                targetId: document.getElementById('promo-target-id').value || ''
+            };
+            savePromo(promo);
+
+            const feedback = document.getElementById('promo-feedback');
+            feedback.style.display = 'block';
+            setTimeout(() => feedback.style.display = 'none', 3000);
+        }
+
+        // --- Global Exports (for HTML onclick) ---
+        window.handleImageUpload = handleImageUpload;
+        window.deleteProduct = deleteProduct;
+        window.openProductModal = openProductModal;
+        window.closeProductModal = closeProductModal;
+        window.editProduct = editProduct;
+        window.updatePromoTargetList = updatePromoTargetList;
+        window.savePromotion = savePromotion;
+        window.logout = logout;
+        window.switchTab = switchTab;
+
+    </script>
+</body>
+
+</html>
